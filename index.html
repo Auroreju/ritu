@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From a clip to a caption (guided)</title>
+<meta name="claude:search" content="A one-workflow guided walkthrough for Ritu, in English and Finnish, one question per screen: pick the post, say what happened (Finnish is fine), copy the prepared text into her own AI tool, paste the answer back, check it, and rate it. Records time per screen for the test.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--mint:#bfeedb;--cream:#fbf6f2;--sand:#f1e9e4;--ink:#0f0f12;--mute:#4f4a48;--line:#e3d9d3;--white:#fff;--pink:#f4c5c5;--peach:#fadfc0;--lav:#d6d1f7;--sage:#bdebd8;--warn:#8a3a12;--warnbg:#fbe8de;--ok:#1b6a3a;--okbg:#e2f4e9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--mint);color:var(--ink);font:17px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1,h2,p{margin:0}
+.wrap{max-width:540px;margin:0 auto;min-height:100vh;background:var(--cream);padding:14px 16px 40px}
+@media(min-width:600px){.wrap{margin:18px auto;min-height:0;border-radius:30px;padding:18px 22px 40px;box-shadow:0 30px 60px -30px rgb(0 0 0/.25)}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.dots{display:flex;gap:6px;flex:1}
+.dots i{height:8px;flex:1;border-radius:99px;background:var(--sand)}
+.dots i.on{background:var(--ink)}
+.seg{display:inline-flex;background:var(--sand);border-radius:18px;padding:3px}
+.seg button{border:0;background:transparent;min-height:38px;padding:0 14px;border-radius:99px;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.hero{width:100%;height:170px;object-fit:cover;object-position:50% 30%;border-radius:24px;display:block;margin-bottom:14px;background:var(--sand)}
+.card{border-radius:26px;padding:20px 18px;display:grid;gap:14px;align-content:start}
+.card.sage{background:var(--sage)}.card.peach{background:var(--peach)}.card.lav{background:var(--lav)}.card.pink{background:var(--pink)}
+.kick{font-size:14px;font-weight:600;color:var(--mute)}
+h1{font-size:clamp(30px,8vw,40px);line-height:1.08;font-weight:500;letter-spacing:-.02em}
+h2{font-size:26px;line-height:1.15;font-weight:500;letter-spacing:-.015em}
+.lead{font-size:18px}
+.small{font-size:14.5px;color:var(--mute)}
+.box{background:var(--white);border-radius:20px;padding:14px;display:grid;gap:12px}
+.f{display:grid;gap:5px}
+label,.lbl{font-weight:600;font-size:16px}
+input[type=text],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--white);padding:11px 13px;min-height:50px}
+textarea{resize:vertical;line-height:1.45}
+input:focus,textarea:focus,select:focus{border-color:var(--ink);outline:none}
+.btn{min-height:54px;padding:0 22px;border-radius:99px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:17px}
+.btn.line{background:var(--white);color:var(--ink);border:1.5px solid var(--line)}
+.btn.big{width:100%}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.nav{display:flex;gap:10px;margin-top:4px}
+.nav .btn{flex:1}.nav .btn.line{flex:0 0 auto}
+.num{display:flex;gap:12px;align-items:flex-start}
+.num b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:16px}
+.num.done b{background:var(--ok)}
+ul.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.checks li{display:flex;gap:10px;background:var(--cream);border-radius:14px;padding:10px 12px;font-size:16px}
+.badge{flex:none;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 9px;border-radius:99px;margin-top:2px}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.look{background:var(--warnbg);color:var(--warn)}
+.picks{display:flex;gap:8px;flex-wrap:wrap}
+.pick{min-height:50px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:var(--white);font-weight:600}
+.pick[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--cream);border-radius:14px;padding:12px;max-height:180px;overflow:auto;margin:0}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.stack{display:grid;gap:14px}
+.langcards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lc{position:relative;display:grid;justify-items:center;gap:6px;padding:26px 10px 22px;border-radius:24px;border:2.5px solid transparent;background:var(--white);transition:transform .15s,border-color .15s}
+.lc:active{transform:scale(.97)}
+.lc .code{width:64px;height:64px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-weight:700;font-size:22px;letter-spacing:.02em}
+.lc .nm{font-size:22px;font-weight:600}
+.lc .tick{position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:none;place-items:center;font-size:15px}
+.lc[aria-pressed=true]{border-color:var(--ink);background:var(--lav)}
+.lc[aria-pressed=true] .code{background:var(--ink);color:#fff}
+.lc[aria-pressed=true] .tick{display:grid}
+.foot{margin-top:18px;font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="dots" id="dots" aria-hidden="true"></div><div class="seg" role="group" id="langseg"></div></div>
+  <main id="screen"></main>
+  <p class="foot" id="foot"></p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const KEY='ritu-guide-v1';
+const SERVICES=['Arctic Drum Journey','Customized Arctic Drum Journey','Private Drum Session','Restorative Reset','Online Restorative Yoga with Coaching'];
+const SVC_FI={'Arctic Drum Journey':'Arctic Drum Journey','Customized Arctic Drum Journey':'Customized Arctic Drum Journey','Private Drum Session':'Private Drum Session','Restorative Reset':'Restorative Reset','Online Restorative Yoga with Coaching':'Online Restorative Yoga with Coaching'};
+const BRAND={
+ core:'A quiet pause in Lapland. Step out of the rush, slow down and feel your body again.',
+ guests:'Tourists in Lapland (mostly from the US and UK) who feel tension in their body or just need a quiet break from the trip.',
+ after:'Lighter, warmer and clearer in their mind. Calm, safe and listened to.',
+ words:['Senses','Slow','Genuine'],
+ use:['Nature','pause','peaceful','Forest','Fire','Drums','lavvu / kota','Moi! I’m Ritu','Sensory','slow life'],
+ tags:['#sodankylä','#lavuu','#rovaniemifinland','#travelplan','#thingstodo'],
+ avoid:['With a local','Explore Finland with a local','real Finnish culture','explore with a local, relax as a local','#localexperienc','#local'],
+ ai:['embark','unlock','immerse yourself','nestled','tapestry','elevate','hidden gem','oasis','step into',"whether you're","it's not just",'feel the magic','magic of the north','magic of lapland','this is more than','every little detail','something special','a moment to','slow down'],
+ svc:{
+  'Arctic Drum Journey':'An outdoor relaxation journey in a Finnish kota or lavvu that combines drumming, sound, meditation, fire and nature. 60 min.',
+  'Customized Arctic Drum Journey':'A longer outdoor experience in a kota and the surrounding forest with fire, drum, sound bowls, meditative walking, massage and a warm berry drink. 120 min.',
+  'Private Drum Session':'A guided sound journey for small groups using drums, sound bowls, other instruments and guided meditation in a spacious indoor room. 60 min.',
+  'Restorative Reset':'A multi-sensory recovery session with massage, a warm foot bath, sound bowls, drum and BEMER therapy. 60 to 90 min.',
+  'Online Restorative Yoga with Coaching':'A gentle online yoga session with guided meditation and coaching, done from home. Finnish language only. 60 to 90 min.'}};
+const SEED={lang:'',step:0,service:'',plang:'en',where:'',what:'',how:'',text:'',detail:'',final:'',rating:'',note:'',started:0,times:{},tick:0};
+let S=Object.assign({},SEED);
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign({},SEED,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const lang=()=>S.lang||((navigator.language||'').toLowerCase().startsWith('fi')?'fi':'en');
+const t=(en,fi)=>lang()==='fi'&&fi!=null?fi:en;
+const $=s=>document.querySelector(s);
+function h(tag,props,...kids){const e=document.createElement(tag);
+  if(props)for(const[k,v]of Object.entries(props)){if(v==null||v===false)continue;
+    if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v)}
+  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}
+  return e}
+let toastT;
+function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600)}
+async function copyText(x,ok){
+  try{await navigator.clipboard.writeText(x);toast(ok||t('Copied','Kopioitu'));return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=x;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const r=document.execCommand('copy');ta.remove();toast(r?(ok||t('Copied','Kopioitu')):t('Copy is blocked here. Select the text and copy it.','Kopiointi on estetty. Valitse teksti ja kopioi se käsin.'));return r}
+  catch(e){toast(t('Copy is blocked here. Select the text and copy it.','Kopiointi on estetty. Valitse teksti ja kopioi se käsin.'));return false}}
+function openLink(u){let w=null;try{w=window.open(u,'_blank')}catch(e){}if(w){try{w.opener=null}catch(e){}}else copyText(u,t('Link copied. Paste it into a new browser tab.','Linkki kopioitu. Liitä se uuteen selainvälilehteen.'))}
+const field=(key,label,{rows=0,hint,ph}={})=>{const id='f'+key;
+  const el=rows?h('textarea',{id,rows,placeholder:ph||''}):h('input',{id,type:'text',placeholder:ph||''});
+  el.value=S[key]||'';el.addEventListener('input',()=>{S[key]=el.value;save()});
+  return h('div',{class:'f'},h('label',{for:id,text:label}),hint&&h('span',{class:'small',text:hint}),el)};
+
+/* the text that goes to her own AI tool */
+const LN={en:'English',fi:'Finnish'};
+function prompt(){
+  const L=[];
+  L.push('You are my social media editor for Lapland Pause (Veren Voimaa), a wellness business in Sodankylä, Finland.');
+  L.push('My guests are: '+BRAND.guests);
+  L.push('After a visit they feel: '+BRAND.after);
+  L.push('My brand in 3 words: '+BRAND.words.join(', ')+'. My core line: "'+BRAND.core+'"');
+  L.push('My guests at Lapland Pause read English, and my Veren Voima posts are in Finnish. My rough version may be in Finnish or English. My Finnish writing is more personal and more specific than my English, so keep that feeling when you write English.');
+  L.push('Words I like to use: '+BRAND.use.join(', ')+'. Hashtags I use: '+BRAND.tags.join(', ')+'.');
+  L.push('Never use these words or patterns: '+[...BRAND.avoid,...BRAND.ai].join(', ')+', em dashes.');
+  L.push('My recent posts sounded too much like AI. They all used "a moment to ...", "slow down", "the magic of the North", "more than an experience", the same hashtags and the same shape (a short poetic line, a nature line, an invitation). Do not repeat any of that. Start with what happened or what I can see, not with a general feeling.');
+  L.push('My services (never invent others or add details beyond these):\n'+SERVICES.map(x=>'- '+x+': '+BRAND.svc[x]).join('\n'));
+  L.push('How to work with me: You are my editor, not my author. Keep my words, my order and my small imperfections. Never add facts, feelings, quotes, prices or details I did not give you. If something is missing, ask me instead of inventing it. Use short, plain sentences, the way I would say it to a guest by the fire. At most 3 hashtags, only from my list. At most 2 emojis. Do not use em dashes.');
+  L.push("TODAY'S POST");
+  L.push('Write the final post in '+LN[S.plang]+'. If my rough version is in another language, translate it in my voice: simple, warm and concrete, with short sentences. Do not make it more polished, more poetic or more general than my own words. Keep every fact and detail I gave. Do not translate word for word if it sounds stiff.');
+  const m=[];if(S.where.trim())m.push('Where: '+S.where.trim());if(S.what.trim())m.push('What is happening: '+S.what.trim());if(S.how.trim())m.push('How it feels (what I hear, smell, feel): '+S.how.trim());
+  if(m.length)L.push('About the video or photo I am posting:\n'+m.join('\n'));
+  if(S.detail.trim())L.push('One detail only I know: '+S.detail.trim());
+  L.push('MY ROUGH VERSION:\n'+(S.text.trim()||'(empty)'));
+  L.push('Give me exactly 3 versions, labelled Version 1, Version 2 and Version 3. Version 1: my text with only spelling and grammar fixed (translated if needed), same words and same order. Versions 2 and 3: my text with only the first sentence changed, each in a different way, starting from a concrete detail I gave (not a general feeling) and using only my facts. No other comments.');
+  return L.join('\n\n')}
+
+/* checks on the final post */
+function checks(txt){
+  const low=txt.toLowerCase().replace(/[‘’]/g,"'"),out=[];
+  const hit=[...BRAND.avoid,...BRAND.ai].filter(w=>low.includes(w.toLowerCase()));
+  out.push([!hit.length,hit.length?t('Words that sound like a machine: ','Koneelta kuulostavia sanoja: ')+hit.join(', '):t('No machine-sounding phrases.','Ei koneelta kuulostavia fraaseja.')]);
+  const dash=txt.includes(String.fromCharCode(8212))||txt.includes('–');
+  out.push([!dash,dash?t('There is a long dash. A full stop or a comma sounds more like you.','Mukana on pitkä ajatusviiva. Piste tai pilkku kuulostaa enemmän sinulta.'):t('No long dashes.','Ei pitkiä ajatusviivoja.')]);
+  const tags=(txt.match(/#[^\s#]+/g)||[]).length;
+  out.push([tags<=3,tags<=3?t('Hashtags: ','Hashtagit: ')+tags:t('Hashtags: '+tags+'. Three or fewer reads more like a person.','Hashtagit: '+tags+'. Kolme tai vähemmän kuulostaa enemmän ihmiseltä.')]);
+  const d=(S.detail||'').toLowerCase().split(/\W+/).filter(w=>w.length>=5);
+  if(S.detail.trim()){const f=d.length&&d.some(w=>low.includes(w));out.push([!!f,f?t('Your own detail is in the post.','Oma yksityiskohtasi on julkaisussa.'):t('Your own detail does not seem to be in the post.','Oma yksityiskohtasi ei näytä olevan julkaisussa.')])}
+  else out.push([false,t('No personal detail. It is the fastest way to sound like you.','Ei omaa yksityiskohtaa. Se on nopein tapa kuulostaa itseltäsi.')]);
+  return out}
+
+const STEPS=7;
+function go(n){const now=Date.now();
+  if(S.step>=1&&S.started){S.times[S.step]=(S.times[S.step]||0)+Math.round((now-(S.tick||now))/1000)}
+  if(n>=1&&!S.started)S.started=now;
+  S.step=n;S.tick=now;save();render();window.scrollTo({top:0})}
+const nav=(back,next,nextLabel,nextOk=true)=>h('div',{class:'nav'},back!=null&&h('button',{type:'button',class:'btn line',onclick:()=>go(back)},t('Back','Takaisin')),next!=null&&h('button',{type:'button',class:'btn',onclick:()=>{if(nextOk===true||(typeof nextOk==='function'&&nextOk()))go(next)}},nextLabel||t('Next','Seuraava')));
+
+function render(){
+  document.documentElement.lang=lang();
+  $('#dots').replaceChildren(...Array.from({length:STEPS},(_,i)=>h('i',{class:i<=S.step?'on':''})));
+  $('#langseg').replaceChildren(...[['fi','Suomi'],['en','English']].map(([v,l])=>h('button',{type:'button','aria-pressed':String(lang()===v),onclick:()=>{S.lang=v;save();render()}},l)));
+  $('#foot').textContent=t('Draft for the test. What you write is saved on this phone only.','Luonnos testiä varten. Kirjoittamasi tallentuu vain tähän puhelimeen.');
+  const el=$('#screen');
+  const R=[s0,s1,s2,s3,s4,s5,s6][S.step]||s0;
+  el.replaceChildren(R())}
+
+function s0(){return h('div',{class:'stack'},
+  h('img',{class:'hero',src:'img/hero.jpg',alt:'',onerror:e=>e.target.remove()}),
+  h('div',{class:'card sage'},
+    h('p',{class:'kick',text:t('About 10 minutes','Noin 10 minuuttia')}),
+    h('h1',{text:t('One post, step by step','Yksi julkaisu, askel kerrallaan')}),
+    h('p',{class:'lead',text:t('We will turn something you filmed or saw this week into a caption that sounds like you. You write first. The AI only helps.','Muutamme jotain, minkä kuvasit tai näit tällä viikolla, tekstiksi, joka kuulostaa sinulta. Sinä kirjoitat ensin. Tekoäly vain auttaa.')}),
+    h('div',{class:'box'},
+      h('p',{class:'lbl',text:t('You need','Tarvitset')}),
+      h('p',{text:t('A clip or photo you want to post, your phone, and your usual AI tool (for example ChatGPT).','Klipin tai kuvan, jonka haluat julkaista, puhelimesi ja tavallisen tekoälytyökalusi (esimerkiksi ChatGPT:n).')}),
+      h('p',{class:'small',text:t('You can write in Finnish. Use the microphone on your phone keyboard if you like.','Voit kirjoittaa suomeksi. Voit käyttää puhelimen näppäimistön mikrofonia.')})),
+    h('button',{type:'button',class:'btn big',onclick:()=>{S=Object.assign({},SEED,{lang:S.lang});go(1)}},t('Start','Aloita'))))}
+
+function s1(){
+  const seg=h('div',{class:'langcards'},...[['en','English','EN'],['fi','Suomi','FI']].map(([v,l,c])=>{const b=h('button',{type:'button',class:'lc','aria-pressed':String(S.plang===v)},h('span',{class:'code',text:c}),h('span',{class:'nm',text:l}),h('span',{class:'tick',text:'✓'}));
+    b.addEventListener('click',()=>{S.plang=v;save();[...seg.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(['en','fi'][k]===v)))});return b}));
+  return h('div',{class:'card peach'},
+    h('p',{class:'kick',text:t('Step 1 of 5','Vaihe 1 / 5')}),
+    h('h2',{text:t('Which language is this post in?','Millä kielellä julkaisu tehdään?')}),
+    seg,
+    nav(0,2))}
+
+function s2(){return h('div',{class:'card lav'},
+  h('p',{class:'kick',text:t('Step 2 of 5','Vaihe 2 / 5')}),
+  h('h2',{text:t('Where, what, how','Missä, mitä, miten')}),
+  h('p',{text:t('Look at your clip. Answer in a few words. Skip any you like.','Katso klippiäsi. Vastaa muutamalla sanalla. Voit ohittaa minkä tahansa.')}),
+  h('div',{class:'box'},
+    field('where',t('Where are you?','Missä olet?'),{rows:2,hint:t('The kota, the forest, the gallery...','Kota, metsä, galleria...')}),
+    field('what',t('What is happening?','Mitä tapahtuu?'),{rows:2,hint:t('The fire, a guest arriving, the drum...','Tuli, vieraan saapuminen, rumpu...')}),
+    field('how',t('How does it feel?','Miltä se tuntuu?'),{rows:2,hint:t('What you hear, smell or feel. This is the atmosphere.','Mitä kuulet, haistat tai tunnet. Tämä on tunnelma.')})),
+  nav(1,3))}
+
+function s3(){return h('div',{class:'card peach'},
+  h('p',{class:'kick',text:t('Step 3 of 5','Vaihe 3 / 5')}),
+  h('h2',{text:t('Now tell it your way','Kerro nyt omin sanoin')}),
+  h('p',{text:t('Write it the way you would tell a friend. Finnish is fine.','Kirjoita niin kuin kertoisit ystävälle. Suomi käy hyvin.')}),
+  h('div',{class:'box'},
+    field('text',t('My rough version','Karkea versioni'),{rows:6,ph:t('For example: The fire is going and the wind chimes are ringing...','Esimerkiksi: Tuli palaa ja tuulikellot soivat...')}),
+    field('detail',t('One detail only you know','Yksi yksityiskohta, jonka vain sinä tiedät'),{hint:t('The sound the fire made, what a guest said, how cold your hands were. This makes it sound like you.','Ääni, jonka tuli piti, mitä vieras sanoi, kuinka kylmät kätesi olivat. Tästä teksti kuulostaa sinulta.')})),
+  nav(2,4,null,()=>{if(!S.text.trim()){toast(t('Write your rough version first','Kirjoita ensin karkea versiosi'));return false}return true}))}
+
+function s4(){
+  const p=prompt();
+  return h('div',{class:'card lav'},
+    h('p',{class:'kick',text:t('Step 4 of 5','Vaihe 4 / 5')}),
+    h('h2',{text:t('Ask your AI to tidy it','Pyydä tekoälyäsi siistimään se')}),
+    h('div',{class:'box'},
+      h('div',{class:'num'},h('b',{text:'1'}),h('div',{class:'f'},h('p',{class:'lbl',text:t('Copy the text','Kopioi teksti')}),h('p',{class:'small',text:t('It holds your brand, your words and what you just wrote.','Siinä on brändisi, sanasi ja juuri kirjoittamasi.')}),
+        h('button',{type:'button',class:'btn big',onclick:()=>copyText(p,t('Copied. Now open your AI tool.','Kopioitu. Avaa nyt tekoälytyökalusi.'))},t('Copy the text','Kopioi teksti')))),
+      h('div',{class:'num'},h('b',{text:'2'}),h('div',{class:'f'},h('p',{class:'lbl',text:t('Open your AI tool and paste','Avaa tekoälytyökalusi ja liitä')}),
+        h('button',{type:'button',class:'btn line big',onclick:()=>openLink('https://chatgpt.com/')},t('Open ChatGPT','Avaa ChatGPT')))),
+      h('div',{class:'num'},h('b',{text:'3'}),h('div',{class:'f'},h('p',{class:'lbl',text:t('Pick the version you like','Valitse versio, josta pidät')}),h('p',{class:'small',text:t('You get 3 versions. Copy the one that sounds most like you, then come back here.','Saat 3 versiota. Kopioi se, joka kuulostaa eniten sinulta, ja palaa tänne.')}))),
+      h('details',{},h('summary',{class:'small',text:t('See the text that gets copied','Katso kopioitava teksti')}),h('pre',{text:p}))),
+    nav(3,5,t('I have my version','Minulla on versio')))}
+
+function s5(){
+  const ta=h('textarea',{id:'final',rows:7,placeholder:t('Paste the version you like here. Change anything until you would say it out loud.','Liitä haluamasi versio tähän. Muuta mitä tahansa, kunnes voisit sanoa sen ääneen.')});ta.value=S.final;
+  const ul=h('ul',{class:'checks'}),cnt=h('p',{class:'small'});
+  const run=()=>{const x=ta.value;if(!x.trim()){ul.replaceChildren(h('li',{},t('Paste your post to see the checks.','Liitä julkaisusi nähdäksesi tarkistukset.')));cnt.textContent='';return}
+    ul.replaceChildren(...checks(x).map(([ok,m])=>h('li',{},h('span',{class:'badge '+(ok?'ok':'look'),text:ok?t('Good','Hyvä'):t('Look','Katso')}),h('span',{text:m}))));
+    cnt.textContent=x.trim().split(/\s+/).length+' '+t('words','sanaa')};
+  ta.addEventListener('input',()=>{S.final=ta.value;save();run()});run();
+  const res=h('p',{class:'small',role:'status'});
+  const again=h('button',{type:'button',class:'btn line big',onclick:()=>{S.final=ta.value;save();run();
+    if(!ta.value.trim()){res.textContent=t('Paste your post first.','Liitä ensin julkaisusi.');return}
+    const n=checks(ta.value).filter(x=>!x[0]).length;
+    res.textContent=n?t('Checked again. '+n+' thing'+(n>1?'s':'')+' to look at.','Tarkistettu uudelleen. Katsottavaa: '+n+'.'):t('Checked again. Everything looks good.','Tarkistettu uudelleen. Kaikki näyttää hyvältä.')}},t('Check again','Tarkista uudelleen'));
+  return h('div',{class:'card sage'},
+    h('p',{class:'kick',text:t('Step 5 of 5','Vaihe 5 / 5')}),
+    h('h2',{text:t('Make it yours','Tee siitä omasi')}),
+    h('div',{class:'box'},h('div',{class:'f'},h('label',{for:'final',text:t('My post','Julkaisuni')}),ta,cnt),
+      h('p',{class:'lbl',text:t('Quick checks','Pikatarkistukset')}),ul,again,res,
+      h('p',{class:'small',text:t('Change at least one word yourself. Then it is really yours.','Muuta vähintään yksi sana itse. Silloin se on todella sinun.')})),
+    nav(4,6,t('Done','Valmis'),()=>{if(!S.final.trim()){toast(t('Paste your post first','Liitä ensin julkaisusi'));return false}return true}))}
+
+function s6(){
+  const secs=Object.values(S.times).reduce((a,b)=>a+b,0);
+  const mins=Math.max(1,Math.round(secs/60));
+  const seg=h('div',{class:'picks'},...[['yes',t('Sounds like me','Kuulostaa minulta')],['almost',t('Almost','Melkein')],['no',t('Not really','Ei oikeastaan')]].map(([v,l])=>{const b=h('button',{type:'button',class:'pick','aria-pressed':String(S.rating===v)},l);
+    b.addEventListener('click',()=>{S.rating=S.rating===v?'':v;save();[...seg.children].forEach((x,i)=>x.setAttribute('aria-pressed',String(['yes','almost','no'][i]===S.rating)))});return b}));
+  const summary=()=>{const T=S.times;return ['RITU TEST: one workflow','Language of interface: '+lang(),'Post language: '+LN[S.plang],'Total time: about '+mins+' min ('+secs+' s)',
+    'Seconds per screen: '+[1,2,3,4,5].map(i=>'S'+i+' '+(T[i]||0)).join(', '),'Rating: '+(S.rating||'not rated'),'What was confusing: '+(S.note||'-'),'','Rough version:\n'+S.text,'','Final post:\n'+S.final].join('\n')};
+  return h('div',{},
+    h('div',{class:'card pink'},
+      h('p',{class:'kick',text:t('Finished','Valmis')}),
+      h('h2',{text:t('Your post is ready','Julkaisusi on valmis')}),
+      h('p',{class:'lead',text:t('That took about '+mins+' minutes from start to finish.','Tähän meni noin '+mins+' minuuttia alusta loppuun.')}),
+      h('div',{class:'box'},h('p',{style:'white-space:pre-wrap',text:S.final}),
+        h('button',{type:'button',class:'btn big',onclick:()=>copyText(S.final,t('Post copied. Open Instagram and paste it.','Julkaisu kopioitu. Avaa Instagram ja liitä se.'))},t('Copy my post','Kopioi julkaisuni')),
+        h('button',{type:'button',class:'btn line big',onclick:()=>openLink('https://www.instagram.com/')},t('Open Instagram','Avaa Instagram'))),
+      h('div',{class:'box'},h('p',{class:'lbl',text:t('Did it sound like you?','Kuulostiko se sinulta?')}),seg,
+        field('note',t('Was anything confusing or missing?','Oliko jokin sekavaa tai puuttui jotain?'),{rows:3}),
+        h('button',{type:'button',class:'btn line big',onclick:()=>copyText(summary(),t('Copied for the team','Kopioitu tiimille'))},t('Copy my answers for the team','Kopioi vastaukseni tiimille')))),
+    h('div',{class:'nav',style:'justify-content:center;margin-top:16px'},h('button',{type:'button',class:'btn line',onclick:()=>go(5)},t('Back','Takaisin')),h('button',{type:'button',class:'btn line',onclick:()=>{S=Object.assign({},SEED,{lang:S.lang});go(0)}},t('Start a new post','Aloita uusi julkaisu'))))}
+
+$('#screen').addEventListener('input',()=>{});
+render();
+}
+</script>
+</body>
+</html>
