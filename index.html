@@ -100,9 +100,10 @@ const BRAND={
   'Private Drum Session':'A guided sound journey for small groups using drums, sound bowls, other instruments and guided meditation in a spacious indoor room. 60 min.',
   'Restorative Reset':'A multi-sensory recovery session with massage, a warm foot bath, sound bowls, drum and BEMER therapy. 60 to 90 min.',
   'Online Restorative Yoga with Coaching':'A gentle online yoga session with guided meditation and coaching, done from home. Finnish language only. 60 to 90 min.'}};
-const SEED={lang:'',step:0,service:'',plang:'en',where:'',what:'',how:'',text:'',detail:'',final:'',rating:'',note:'',started:0,times:{},tick:0};
+const SEED={lang:'',step:0,service:'',plang:'en',where:'',what:'',how:'',text:'',detail:'',final:'',rating:'',note:'',started:0,times:{},tick:0,posts:[],ideas:[],savedId:'',tab:'posts',prev:0};
 let S=Object.assign({},SEED);
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign({},SEED,x)}catch(e){}
+const fresh=()=>Object.assign({},SEED,{lang:S.lang,posts:S.posts,ideas:S.ideas});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const lang=()=>S.lang||((navigator.language||'').toLowerCase().startsWith('fi')?'fi':'en');
 const t=(en,fi)=>lang()==='fi'&&fi!=null?fi:en;
@@ -166,18 +167,19 @@ function checks(txt){
 
 const STEPS=7;
 function go(n){const now=Date.now();
-  if(S.step>=1&&S.started){S.times[S.step]=(S.times[S.step]||0)+Math.round((now-(S.tick||now))/1000)}
+  if(n===7)S.prev=S.step;
+  if(S.step>=1&&S.step<=5&&S.started){S.times[S.step]=(S.times[S.step]||0)+Math.round((now-(S.tick||now))/1000)}
   if(n>=1&&!S.started)S.started=now;
   S.step=n;S.tick=now;save();render();window.scrollTo({top:0})}
 const nav=(back,next,nextLabel,nextOk=true)=>h('div',{class:'nav'},back!=null&&h('button',{type:'button',class:'btn line',onclick:()=>go(back)},t('Back','Takaisin')),next!=null&&h('button',{type:'button',class:'btn',onclick:()=>{if(nextOk===true||(typeof nextOk==='function'&&nextOk()))go(next)}},nextLabel||t('Next','Seuraava')));
 
 function render(){
   document.documentElement.lang=lang();
-  $('#dots').replaceChildren(...Array.from({length:STEPS},(_,i)=>h('i',{class:i<=S.step?'on':''})));
+  $('#dots').style.visibility=S.step===7?'hidden':'visible';$('#dots').replaceChildren(...Array.from({length:STEPS},(_,i)=>h('i',{class:i<=S.step&&S.step<7?'on':''})));
   $('#langseg').replaceChildren(...[['fi','Suomi'],['en','English']].map(([v,l])=>h('button',{type:'button','aria-pressed':String(lang()===v),onclick:()=>{S.lang=v;save();render()}},l)));
   $('#foot').textContent=t('Draft for the test. What you write is saved on this phone only.','Luonnos testiä varten. Kirjoittamasi tallentuu vain tähän puhelimeen.');
   const el=$('#screen');
-  const R=[s0,s1,s2,s3,s4,s5,s6][S.step]||s0;
+  const R=[s0,s1,s2,s3,s4,s5,s6,s7][S.step]||s0;
   el.replaceChildren(R())}
 
 function s0(){return h('div',{class:'stack'},
@@ -187,7 +189,8 @@ function s0(){return h('div',{class:'stack'},
     h('h1',{text:t('One post, step by step','Yksi julkaisu, askel kerrallaan')}),
     h('p',{class:'lead',text:t('You write first. The AI only helps.','Sinä kirjoitat ensin. Tekoäly vain auttaa.')}),
     h('div',{class:'chips'},...[t('A clip or photo','Klippi tai kuva'),t('Your phone','Puhelimesi'),t('ChatGPT','ChatGPT')].map(x=>h('span',{class:'chip',text:x}))),
-    h('button',{type:'button',class:'btn big',onclick:()=>{S=Object.assign({},SEED,{lang:S.lang});go(1)}},t('Start','Aloita'))))}
+    h('button',{type:'button',class:'btn big',onclick:()=>{S=fresh();go(1)}},t('Start','Aloita')),
+    (S.posts.length+S.ideas.length)?h('button',{type:'button',class:'btn line big',onclick:()=>go(7)},t('My posts and ideas','Julkaisuni ja ideani')+' ('+(S.posts.length+S.ideas.length)+')'):null))}
 
 function s1(){
   const seg=h('div',{class:'langcards'},...[['en','English','EN'],['fi','Suomi','FI']].map(([v,l,c])=>{const b=h('button',{type:'button',class:'lc','aria-pressed':String(S.plang===v)},h('span',{class:'code',text:c}),h('span',{class:'nm',text:l}),h('span',{class:'tick',text:'✓'}));
@@ -215,6 +218,7 @@ function s3(){return h('div',{class:'card peach'},
   h('div',{class:'box'},
     field('text',t('My rough version','Karkea versioni'),{rows:6,ph:t('For example: The fire is going and the wind chimes are ringing...','Esimerkiksi: Tuli palaa ja tuulikellot soivat...')}),
     field('detail',t('One detail only you know','Yksi yksityiskohta, jonka vain sinä tiedät'),{hint:t('The sound the fire made, what a guest said, how cold your hands were. This makes it sound like you.','Ääni, jonka tuli piti, mitä vieras sanoi, kuinka kylmät kätesi olivat. Tästä teksti kuulostaa sinulta.')})),
+  h('button',{type:'button',class:'btn line big',onclick:()=>{if(!S.text.trim()){toast(t('Write something first','Kirjoita ensin jotain'));return}S.ideas.unshift({id:Date.now().toString(36),date:new Date().toLocaleDateString(lang()==='fi'?'fi-FI':'en-GB',{day:'numeric',month:'short'}),text:S.text.trim()});save();toast(t('Saved to your ideas','Tallennettu ideoihisi'))}},t('Save as an idea for later','Tallenna ideaksi myöhempää varten')),
   nav(2,4,null,()=>{if(!S.text.trim()){toast(t('Write your rough version first','Kirjoita ensin karkea versiosi'));return false}return true}))}
 
 function s4(){
@@ -251,13 +255,20 @@ function s5(){
       h('p',{class:'small',text:t('Change at least one word yourself. Then it is really yours.','Muuta vähintään yksi sana itse. Silloin se on todella sinun.')})),
     nav(4,6,t('Done','Valmis'),()=>{if(!S.final.trim()){toast(t('Paste your post first','Liitä ensin julkaisusi'));return false}return true}))}
 
+const RATE=()=>[['yes',t('Sounds like me','Kuulostaa minulta')],['almost',t('Almost','Melkein')],['no',t('Not really','Ei oikeastaan')]];
+const dateNow=()=>new Date().toLocaleDateString(lang()==='fi'?'fi-FI':'en-GB',{day:'numeric',month:'short'});
 function s6(){
   const secs=Object.values(S.times).reduce((a,b)=>a+b,0);
   const mins=Math.max(1,Math.round(secs/60));
-  const seg=h('div',{class:'picks'},...[['yes',t('Sounds like me','Kuulostaa minulta')],['almost',t('Almost','Melkein')],['no',t('Not really','Ei oikeastaan')]].map(([v,l])=>{const b=h('button',{type:'button',class:'pick','aria-pressed':String(S.rating===v)},l);
-    b.addEventListener('click',()=>{S.rating=S.rating===v?'':v;save();[...seg.children].forEach((x,i)=>x.setAttribute('aria-pressed',String(['yes','almost','no'][i]===S.rating)))});return b}));
-  const summary=()=>{const T=S.times;return ['RITU TEST: one workflow','Language of interface: '+lang(),'Post language: '+LN[S.plang],'Total time: about '+mins+' min ('+secs+' s)',
-    'Seconds per screen: '+[1,2,3,4,5].map(i=>'S'+i+' '+(T[i]||0)).join(', '),'Rating: '+(S.rating||'not rated'),'What was confusing: '+(S.note||'-'),'','Rough version:\n'+S.text,'','Final post:\n'+S.final].join('\n')};
+  const entry=()=>S.posts.find(x=>x.id===S.savedId);
+  const saveBtn=h('button',{type:'button',class:'btn big'},S.savedId?t('Saved. Update','Tallennettu. Päivitä'):t('Save to my posts','Tallenna julkaisuihini'));
+  const seeBtn=h('button',{type:'button',class:'btn line big',onclick:()=>go(7)},t('See my posts','Katso julkaisuni')+' ('+S.posts.length+')');
+  const seg=h('div',{class:'picks'},...RATE().map(([v,l])=>{const b=h('button',{type:'button',class:'pick','aria-pressed':String(S.rating===v)},l);
+    b.addEventListener('click',()=>{S.rating=S.rating===v?'':v;save();const e=entry();if(e)e.rating=S.rating;save();[...seg.children].forEach((x,k)=>x.setAttribute('aria-pressed',String(['yes','almost','no'][k]===S.rating)))});return b}));
+  saveBtn.addEventListener('click',()=>{const e=entry();
+    if(e){e.text=S.final;e.rating=S.rating;e.note=S.note;toast(t('Updated in my posts','Päivitetty julkaisuihini'))}
+    else{const id=Date.now().toString(36);S.posts.unshift({id,date:dateNow(),text:S.final,rating:S.rating,note:S.note,plang:S.plang,mins});S.savedId=id;toast(t('Saved to my posts','Tallennettu julkaisuihini'))}
+    save();render()});
   return h('div',{},
     h('div',{class:'card pink'},
       h('p',{class:'kick',text:t('Finished','Valmis')}),
@@ -267,9 +278,42 @@ function s6(){
         h('button',{type:'button',class:'btn big',onclick:()=>copyText(S.final,t('Post copied. Open Instagram and paste it.','Julkaisu kopioitu. Avaa Instagram ja liitä se.'))},t('Copy my post','Kopioi julkaisuni')),
         h('button',{type:'button',class:'btn line big',onclick:()=>openLink('https://www.instagram.com/')},t('Open Instagram','Avaa Instagram'))),
       h('div',{class:'box'},h('p',{class:'lbl',text:t('Did it sound like you?','Kuulostiko se sinulta?')}),seg,
-        field('note',t('Was anything confusing or missing?','Oliko jokin sekavaa tai puuttui jotain?'),{rows:3}),
-        h('button',{type:'button',class:'btn line big',onclick:()=>copyText(summary(),t('Copied for the team','Kopioitu tiimille'))},t('Copy my answers for the team','Kopioi vastaukseni tiimille')))),
-    h('div',{class:'nav',style:'justify-content:center;margin-top:16px'},h('button',{type:'button',class:'btn line',onclick:()=>go(5)},t('Back','Takaisin')),h('button',{type:'button',class:'btn line',onclick:()=>{S=Object.assign({},SEED,{lang:S.lang});go(0)}},t('Start a new post','Aloita uusi julkaisu'))))}
+        field('note',t('Anything to change next time?','Mitä muuttaisit ensi kerralla?'),{rows:2}),
+        saveBtn,S.savedId?seeBtn:null)),
+    h('div',{class:'nav',style:'justify-content:center;margin-top:16px'},h('button',{type:'button',class:'btn line',onclick:()=>go(5)},t('Back','Takaisin')),h('button',{type:'button',class:'btn line',onclick:()=>{S=fresh();go(0)}},t('Start a new post','Aloita uusi julkaisu'))))}
+
+function s7(){
+  const root=h('div',{class:'stack'});
+  const tabs=h('div',{class:'picks'},...[['posts',t('My posts','Julkaisuni')+' ('+S.posts.length+')'],['ideas',t('My ideas','Ideani')+' ('+S.ideas.length+')']].map(([v,l])=>{
+    const b=h('button',{type:'button',class:'pick','aria-pressed':String(S.tab===v)},l);b.addEventListener('click',()=>{S.tab=v;save();render()});return b}));
+  const armed={};
+  const delBtn=(arr,id)=>{const b=h('button',{type:'button',class:'btn line',style:'min-height:46px;color:var(--warn)'},t('Delete','Poista'));
+    b.addEventListener('click',()=>{if(!armed[id]){armed[id]=1;b.textContent=t('Tap again to delete','Paina uudelleen poistaaksesi');setTimeout(()=>{armed[id]=0;b.textContent=t('Delete','Poista')},3500);return}
+      const k=arr.findIndex(x=>x.id===id);if(k>=0)arr.splice(k,1);if(S.savedId===id)S.savedId='';save();render()});return b};
+  const body=h('div',{class:'stack'});
+  if(S.tab==='posts'){
+    const rated=S.posts.filter(x=>x.rating),yes=rated.filter(x=>x.rating==='yes').length;
+    if(rated.length)body.append(h('div',{class:'box'},h('p',{class:'lbl',text:t('How it is going','Miten sujuu')}),
+      h('p',{text:t(yes+' of '+rated.length+' posts sounded like you.',yes+' / '+rated.length+' julkaisusta kuulosti sinulta.')})));
+    if(!S.posts.length)body.append(h('div',{class:'box'},h('p',{class:'small',text:t('No saved posts yet. When you finish a post, tap Save to my posts.','Ei vielä tallennettuja julkaisuja. Kun julkaisu on valmis, paina Tallenna julkaisuihini.')})));
+    S.posts.forEach(e=>{
+      const seg=h('div',{class:'picks'},...RATE().map(([v,l])=>{const b=h('button',{type:'button',class:'pick',style:'min-height:42px;padding:0 14px;font-size:15px','aria-pressed':String(e.rating===v)},l);
+        b.addEventListener('click',()=>{e.rating=e.rating===v?'':v;if(S.savedId===e.id)S.rating=e.rating;save();render()});return b}));
+      body.append(h('div',{class:'box'},h('p',{class:'small',text:e.date+' · '+(e.plang==='fi'?'Suomi':'English')}),h('p',{style:'white-space:pre-wrap',text:e.text}),
+        h('p',{class:'small',text:t('Did it sound like you?','Kuulostiko se sinulta?')}),seg,e.note?h('p',{class:'small',text:'“'+e.note+'”'}):null,
+        h('div',{class:'row'},h('button',{type:'button',class:'btn line',style:'min-height:46px',onclick:()=>copyText(e.text,t('Post copied','Julkaisu kopioitu'))},t('Copy','Kopioi')),delBtn(S.posts,e.id))))})}
+  else{
+    const ta=h('textarea',{rows:3,placeholder:t('A moment, a sound, something a guest said...','Hetki, ääni, jotain mitä vieras sanoi...'),'aria-label':t('New idea','Uusi idea')});
+    body.append(h('div',{class:'box'},ta,h('button',{type:'button',class:'btn',onclick:()=>{const v=ta.value.trim();if(!v){toast(t('Write something first','Kirjoita ensin jotain'));return}S.ideas.unshift({id:Date.now().toString(36),date:dateNow(),text:v});save();toast(t('Idea saved','Idea tallennettu'));render()}},t('Save idea','Tallenna idea'))));
+    if(!S.ideas.length)body.append(h('div',{class:'box'},h('p',{class:'small',text:t('No ideas yet. Write one when something inspires you.','Ei vielä ideoita. Kirjoita yksi, kun jokin innostaa.')})));
+    S.ideas.forEach(e=>body.append(h('div',{class:'box'},h('p',{class:'small',text:e.date}),h('p',{style:'white-space:pre-wrap',text:e.text}),
+      h('div',{class:'row'},h('button',{type:'button',class:'btn',style:'min-height:46px',onclick:()=>{const keep=e.text;S=fresh();S.text=keep;go(1)}},t('Make a post from this','Tee tästä julkaisu')),delBtn(S.ideas,e.id)))))}
+  const summary=()=>{const T=S.times,secs=Object.values(T).reduce((a,b)=>a+b,0);return ['RITU TEST: one workflow','Language of interface: '+lang(),'Post language: '+LN[S.plang],'Total time: about '+Math.max(1,Math.round(secs/60))+' min ('+secs+' s)',
+    'Seconds per screen: '+[1,2,3,4,5].map(i=>'S'+i+' '+(T[i]||0)).join(', '),'Rating: '+(S.rating||'not rated'),'What to change: '+(S.note||'-'),'','Rough version:\n'+S.text,'','Final post:\n'+S.final].join('\n')};
+  root.append(h('h2',{text:t('My posts and ideas','Julkaisuni ja ideani')}),tabs,body,
+    h('div',{class:'nav',style:'justify-content:center'},h('button',{type:'button',class:'btn line',onclick:()=>go(S.prev===7?0:S.prev)},t('Back','Takaisin')),h('button',{type:'button',class:'btn',onclick:()=>{S=fresh();go(1)}},t('New post','Uusi julkaisu'))),
+    S.final?h('button',{type:'button',class:'small',style:'justify-self:center;border:0;background:none;text-decoration:underline;color:var(--mute);min-height:40px',onclick:()=>copyText(summary(),t('Copied for the team','Kopioitu tiimille'))},t('Copy test summary for the team','Kopioi testiyhteenveto tiimille')):null);
+  return root}
 
 $('#screen').addEventListener('input',()=>{});
 render();
