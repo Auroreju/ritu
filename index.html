@@ -23,7 +23,7 @@ h1,h2,p{margin:0}
 .seg{display:inline-flex;background:var(--sand);border-radius:18px;padding:3px}
 .seg button{border:0;background:transparent;min-height:38px;padding:0 14px;border-radius:99px;font-weight:600;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
-.hero{width:100%;height:170px;object-fit:cover;object-position:50% 30%;border-radius:24px;display:block;margin-bottom:14px;background:var(--sand)}
+.hero{width:100%;height:260px;object-fit:cover;object-position:50% 25%;border-radius:24px;display:block;margin-bottom:14px;background:var(--sand)}
 .card{border-radius:26px;padding:20px 18px;display:grid;gap:14px;align-content:start}
 .card.sage{background:var(--sage)}.card.peach{background:var(--peach)}.card.lav{background:var(--lav)}.card.pink{background:var(--pink)}
 .kick{font-size:14px;font-weight:600;color:var(--mute)}
@@ -58,6 +58,8 @@ pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:v
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;transition:.25s;z-index:20;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .stack{display:grid;gap:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--white);border-radius:99px;padding:6px 14px;font-size:15px;font-weight:600}
 .langcards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lc{position:relative;display:grid;justify-items:center;gap:6px;padding:26px 10px 22px;border-radius:24px;border:2.5px solid transparent;background:var(--white);transition:transform .15s,border-color .15s}
 .lc:active{transform:scale(.97)}
@@ -138,11 +140,12 @@ function prompt(){
   L.push('How to work with me: You are my editor, not my author. Keep my words, my order and my small imperfections. Never add facts, feelings, quotes, prices or details I did not give you. If something is missing, ask me instead of inventing it. Use short, plain sentences, the way I would say it to a guest by the fire. At most 3 hashtags, only from my list. At most 2 emojis. Do not use em dashes.');
   L.push("TODAY'S POST");
   L.push('Write the final post in '+LN[S.plang]+'. If my rough version is in another language, translate it in my voice: simple, warm and concrete, with short sentences. Do not make it more polished, more poetic or more general than my own words. Keep every fact and detail I gave. Do not translate word for word if it sounds stiff.');
+  L.push('Call to action: every version must end with one short, friendly line that invites people to book through the link in my bio, written in the post language and in my voice. For example "Book your experience, link in bio." or "Varaa paikkasi, linkki bioon." This line is the only thing you may add that I did not write. Do not add dates, prices or promises. If my rough version already has a call to action, keep mine.');
   const m=[];if(S.where.trim())m.push('Where: '+S.where.trim());if(S.what.trim())m.push('What is happening: '+S.what.trim());if(S.how.trim())m.push('How it feels (what I hear, smell, feel): '+S.how.trim());
   if(m.length)L.push('About the video or photo I am posting:\n'+m.join('\n'));
   if(S.detail.trim())L.push('One detail only I know: '+S.detail.trim());
   L.push('MY ROUGH VERSION:\n'+(S.text.trim()||'(empty)'));
-  L.push('Give me exactly 3 versions, labelled Version 1, Version 2 and Version 3. Version 1: my text with only spelling and grammar fixed (translated if needed), same words and same order. Versions 2 and 3: my text with only the first sentence changed, each in a different way, starting from a concrete detail I gave (not a general feeling) and using only my facts. No other comments.');
+  L.push('Give me exactly 3 versions, labelled Version 1, Version 2 and Version 3. Version 1: my text with only spelling and grammar fixed (translated if needed), same words and same order. Versions 2 and 3: fuller versions of about 60 to 90 words, before the call to action. Build them out only from my rough version, my Where, What and How answers and my one detail, in my own plain words. Start from a concrete detail (not a general feeling) and make each one different. Do not pad with general feelings or invented facts. If there is not enough material to reach that length, ask me one or two short questions instead. No other comments.');
   return L.join('\n\n')}
 
 /* checks on the final post */
@@ -152,6 +155,8 @@ function checks(txt){
   out.push([!hit.length,hit.length?t('Words that sound like a machine: ','Koneelta kuulostavia sanoja: ')+hit.join(', '):t('No machine-sounding phrases.','Ei koneelta kuulostavia fraaseja.')]);
   const dash=txt.includes(String.fromCharCode(8212))||txt.includes('–');
   out.push([!dash,dash?t('There is a long dash. A full stop or a comma sounds more like you.','Mukana on pitkä ajatusviiva. Piste tai pilkku kuulostaa enemmän sinulta.'):t('No long dashes.','Ei pitkiä ajatusviivoja.')]);
+  const cta=/link in (my )?bio|bio\b|linkki|varaa|book\b|booking/i.test(txt);
+  out.push([cta,cta?t('There is a call to book.','Mukana on kehotus varata.'):t('No call to book. Add a short line that sends people to the link in your bio.','Kehotusta varata ei ole. Lisää lyhyt rivi, joka ohjaa ihmiset bion linkkiin.')]);
   const tags=(txt.match(/#[^\s#]+/g)||[]).length;
   out.push([tags<=3,tags<=3?t('Hashtags: ','Hashtagit: ')+tags:t('Hashtags: '+tags+'. Three or fewer reads more like a person.','Hashtagit: '+tags+'. Kolme tai vähemmän kuulostaa enemmän ihmiseltä.')]);
   const d=(S.detail||'').toLowerCase().split(/\W+/).filter(w=>w.length>=5);
@@ -176,15 +181,12 @@ function render(){
   el.replaceChildren(R())}
 
 function s0(){return h('div',{class:'stack'},
-  h('img',{class:'hero',src:'img/hero.jpg',alt:'',onerror:e=>e.target.remove()}),
+  h('img',{class:'hero',src:'img/portrait.jpg',alt:'',onerror:e=>e.target.remove()}),
   h('div',{class:'card sage'},
     h('p',{class:'kick',text:t('About 10 minutes','Noin 10 minuuttia')}),
     h('h1',{text:t('One post, step by step','Yksi julkaisu, askel kerrallaan')}),
-    h('p',{class:'lead',text:t('We will turn something you filmed or saw this week into a caption that sounds like you. You write first. The AI only helps.','Muutamme jotain, minkä kuvasit tai näit tällä viikolla, tekstiksi, joka kuulostaa sinulta. Sinä kirjoitat ensin. Tekoäly vain auttaa.')}),
-    h('div',{class:'box'},
-      h('p',{class:'lbl',text:t('You need','Tarvitset')}),
-      h('p',{text:t('A clip or photo you want to post, your phone, and your usual AI tool (for example ChatGPT).','Klipin tai kuvan, jonka haluat julkaista, puhelimesi ja tavallisen tekoälytyökalusi (esimerkiksi ChatGPT:n).')}),
-      h('p',{class:'small',text:t('You can write in Finnish. Use the microphone on your phone keyboard if you like.','Voit kirjoittaa suomeksi. Voit käyttää puhelimen näppäimistön mikrofonia.')})),
+    h('p',{class:'lead',text:t('You write first. The AI only helps.','Sinä kirjoitat ensin. Tekoäly vain auttaa.')}),
+    h('div',{class:'chips'},...[t('A clip or photo','Klippi tai kuva'),t('Your phone','Puhelimesi'),t('ChatGPT','ChatGPT')].map(x=>h('span',{class:'chip',text:x}))),
     h('button',{type:'button',class:'btn big',onclick:()=>{S=Object.assign({},SEED,{lang:S.lang});go(1)}},t('Start','Aloita'))))}
 
 function s1(){
